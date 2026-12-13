@@ -91,7 +91,7 @@ export interface PD4ML extends PD4MLJava {
   readMHT(source: Source): void;
   /**
    * `spec`: a PdfSpec, one of its keywords ('pdf/a-2b', 'pdf/x-4') or a format name: 'PDF',
-   * 'PDFA', 'PDFUA', 'PDFX' (PDF/X-4), 'PDFX3', 'PDFX1A'. PDF/X: PD4ML 4.3.0 or newer, UA edition.
+   * 'PDFA', 'PDFUA', 'PDFX' (PDF/X-4), 'PDFX3', 'PDFX1A'. PDF/X: PD4ML 4.2.1 or newer, UA edition.
    */
   writePDF(): Buffer;
   writePDF(target: null, spec?: string | PdfSpec | null): Buffer;

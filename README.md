@@ -77,7 +77,7 @@ engine `'chrome'` takes the layout from a headless Chrome, Chromium or Edge
 (`new PD4ML({ engine: 'chrome' })`, `pd.isEngineAvailable('chrome')`). Both need a jar beside
 PD4ML on the classpath: Mozilla Rhino (`npx pd4ml install --rhino`, or `rhino-1.7.15.jar` from
 Maven Central) and `pd4ml-chrome-<version>.jar` from the PD4ML download. `pd.writePDF('print.pdf', PdfSpec.PDFX_4)` writes PDF/X-4, PDF/X-3 or
-PDF/X-1a for commercial printing (PD4ML 4.3.0, UA edition). See the guide, sections 2.4, 5.8,
+PDF/X-1a for commercial printing (PD4ML 4.2.1, UA edition). See the guide, sections 2.4, 5.8,
 5.22 and 5.23.
 
 ## Command line

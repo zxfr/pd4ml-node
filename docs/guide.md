@@ -544,7 +544,7 @@ const status = pd.getLastRenderInfo(Constants.PD4ML_PDFA_STATUS);   // after wri
 
 Details: [PDF/A, PDF/UA and e-invoicing](https://pd4ml.com/docs/#11.2-pdfa-pdfua-and-e-invoicing-formats).
 
-**PDF/X** for commercial printing (PD4ML 4.3.0 or newer): `PdfSpec.PDFX_4`, `PdfSpec.PDFX_3`
+**PDF/X** for commercial printing (PD4ML 4.2.1 or newer): `PdfSpec.PDFX_4`, `PdfSpec.PDFX_3`
 (PDF/X-3:2003) and `PdfSpec.PDFX_1A` (PDF/X-1a:2003), or the format names `'PDFX'`, `'PDFX3'`
 and `'PDFX1A'`. The ICC profile of the printing condition, the bleed and the printer marks are
 parameters:
