@@ -49,26 +49,50 @@ export interface PD4MLOptions {
   license?: string;
   /** The width in pixels the HTML is laid out in. */
   htmlWidth?: number;
-  /** 'v42' (default where the build has it), 'v40', a LayoutEngine, or false for the Java default. */
-  engine?: 'v42' | 'v40' | LayoutEngine | false;
+  /**
+   * 'v42' (default where the build has it), 'v40', 'chrome' (PD4ML 4.2.1 or newer, with the
+   * browser driver jar and a browser), a LayoutEngine, or false for the Java default.
+   */
+  engine?: 'v42' | 'v40' | 'chrome' | LayoutEngine | false;
+  /** Run the scripts of the document: `enableJavaScript()` (PD4ML 4.2.1 or newer). */
+  javaScript?: boolean;
 }
 
 /**
- * An HTML to PDF/DOCX/RTF/image converter: com.pd4ml.PD4ML with Node I/O and the v42 layout
+ * An HTML to PDF/DOCX/RTF/Markdown/image converter: com.pd4ml.PD4ML with Node I/O and the v42 layout
  * engine by default. Every Java method is available by its Java name.
  */
 export interface PD4ML extends PD4MLJava {
   /** The Java object (com.pd4ml.PD4ML). */
   readonly java: JavaObject;
-  /** The layout engine chosen ('v42', 'v40'), or null for the build's own. */
+  /** The layout engine chosen ('v42', 'v40', 'chrome'), or null for the build's own. */
   readonly engine: string | null;
-  useHtmlRenderer(engine?: 'v42' | 'v40' | LayoutEngine, htmlWidth?: number | null, params?: Record<string, string | number> | null): void;
+  /**
+   * Chooses the layout engine. 'chrome' (PD4ML 4.2.1 or newer) needs the browser driver jar
+   * (pd4ml-chrome) on the classpath and a Chrome, Chromium or Edge: without them a JavaError
+   * (java.lang.IllegalStateException) is thrown.
+   */
+  useHtmlRenderer(engine?: 'v42' | 'v40' | 'chrome' | LayoutEngine, htmlWidth?: number | null, params?: Record<string, string | number> | null): void;
+  /** Whether the layout engine can be used; false for one the PD4ML build does not have. */
+  isEngineAvailable(engine: 'v42' | 'v40' | 'chrome' | LayoutEngine): boolean;
+  /**
+   * Switches the JavaScript of documents on or off; off by default (PD4ML 4.2.1 or newer, DMS and
+   * UA editions). v42 engine: needs the Mozilla Rhino jar on the classpath; chrome engine: the
+   * browser runs the scripts.
+   */
+  enableJavaScript(enable?: boolean): void;
+  /** What the scripts of the document read last printed with `console.log()`, and their errors. */
+  getJavaScriptMessages(): string[];
   readHTML(source: Source, baseUrl?: string | null, encoding?: string | null): void;
   readHtmlString(html: string, baseUrl?: string | null): void;
   /** Reads an e-mail message (.eml): a path or URL, its bytes, or a Java URL/InputStream. */
   readEML(source: Source): void;
   /** Reads a web page saved as a single file (.mht, .mhtml): as readEML. */
   readMHT(source: Source): void;
+  /**
+   * `spec`: a PdfSpec, one of its keywords ('pdf/a-2b', 'pdf/x-4') or a format name: 'PDF',
+   * 'PDFA', 'PDFUA', 'PDFX' (PDF/X-4), 'PDFX3', 'PDFX1A'. PDF/X: PD4ML 4.3.0 or newer, UA edition.
+   */
   writePDF(): Buffer;
   writePDF(target: null, spec?: string | PdfSpec | null): Buffer;
   writePDF(target: Target, spec?: string | PdfSpec | null): void;
@@ -112,6 +136,7 @@ export interface HtmlToPdfOptions {
   spec?: string | PdfSpec;
   engine?: PD4MLOptions['engine'];
   htmlWidth?: number;
+  javaScript?: boolean;
 }
 export function htmlToPdf(source: Source, target?: null, options?: HtmlToPdfOptions): Buffer;
 export function htmlToPdf(source: Source, target: Target, options?: HtmlToPdfOptions): void;
@@ -136,6 +161,13 @@ export interface InstallOptions {
   force?: boolean;
   quiet?: boolean;
   bouncycastle?: boolean;
+  /**
+   * true: also Mozilla Rhino (for `enableJavaScript()`), first among the libraries; false: without
+   * it; not given: kept when the installation in that home has it.
+   */
+  rhino?: boolean;
+  /** A mirror of Maven Central, for the Bouncy Castle and Rhino jars. */
+  central?: string;
 }
 /**
  * Downloads a PD4ML build and makes it the default; returns the jar's path. The default version
@@ -251,6 +283,7 @@ export interface PD4MLStatics {
   translateToPt(mm: number | JavaFloat): number;
   predictScale(pageMargins: PageMargins, pageSize: PageSize, userSpace: number | JavaFloat): number;
   predictPageHeight(pageMargins: PageMargins, pageSize: PageSize, userSpace: number | JavaFloat): number;
+  shutdownBrowserEngine(): void;
 }
 
 /** The Java class `com.pd4ml.Constants`. */
@@ -312,9 +345,28 @@ export interface ConstantsClass extends JavaClass {
   readonly PD4ML_DISABLE_WOFF: string;
   readonly PD4ML_DISABLE_WOFF2: string;
   readonly PD4ML_PDF_BROTLI: string;
+  readonly PD4ML_PDFX_OUTPUT_PROFILE: string;
+  readonly PD4ML_PDFX_OUTPUT_CONDITION: string;
+  readonly PD4ML_PDFX_CMYK_PROFILE: string;
+  readonly PD4ML_PDFX_RGB_PROFILE: string;
+  readonly PD4ML_PDFX_GRAY_PROFILE: string;
+  readonly PD4ML_PDFX_BLACK: string;
+  readonly PD4ML_PAGE_BLEED: string;
+  readonly PD4ML_PAGE_MARKS: string;
+  readonly PD4ML_JAVASCRIPT: string;
+  readonly PD4ML_CHROME_EXECUTABLE: string;
+  readonly PD4ML_CHROME_OFFLINE: string;
+  readonly PD4ML_CHROME_MAX_MEMORY: string;
+  readonly PD4ML_CHROME_TIMEOUT: string;
+  readonly PD4ML_CHROME_DEVICE_SCALE: string;
+  readonly PD4ML_CHROME_CANVAS: string;
+  readonly PD4ML_CHROME_SANDBOX: string;
   readonly PDF: string;
   readonly PDFA: string;
   readonly PDFUA: string;
+  readonly PDFX: string;
+  readonly PDFX3: string;
+  readonly PDFX1A: string;
   readonly DOCX: string;
   readonly MARKDOWN: string;
   readonly PD4ML_DOCX_EMBED_FONTS: string;
@@ -345,6 +397,7 @@ export interface LayoutEngine extends JavaObject {
 export interface LayoutEngineClass extends JavaClass {
   readonly v40: LayoutEngine;
   readonly v42: LayoutEngine;
+  readonly chrome: LayoutEngine;
   values(): LayoutEngine[];
   valueOf(name: string): LayoutEngine;
 }
@@ -484,6 +537,13 @@ export interface PdfSpec extends JavaObject {
   isPdfua(): boolean;
   isPdfua1(): boolean;
   isPdfua2(): boolean;
+  isPdfx(): boolean;
+  isPdfx1a(): boolean;
+  isPdfxFlat(): boolean;
+  isPdfx3(): boolean;
+  isFlat(): boolean;
+  isPdfx4(): boolean;
+  allowsAnnotations(): boolean;
   allowsTransparency(): boolean;
   allowsAttachments(): boolean;
   allowsDocLevelAttachments(): boolean;
@@ -535,6 +595,9 @@ export interface PdfSpecClass extends JavaClass {
   readonly PDFA_4E: PdfSpec;
   readonly PDFUA_1: PdfSpec;
   readonly PDFUA_2: PdfSpec;
+  readonly PDFX_4: PdfSpec;
+  readonly PDFX_3: PdfSpec;
+  readonly PDFX_1A: PdfSpec;
   readonly ZUGFeRD: PdfSpec;
   readonly ZUGFeRD_a: PdfSpec;
   readonly FacturX: PdfSpec;

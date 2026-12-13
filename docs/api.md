@@ -93,6 +93,7 @@ getLastRenderInfo(key: string): unknown
 outputRange(description: string): void
 addMetadata(key: string, value: string, hide: boolean): void
 addMetadata(namespaceURI: string, prefix: string, key: string, value: string): void
+PD4ML.shutdownBrowserEngine(): void
 applyKerning(enable: boolean): void
 enableLigatures(enable: boolean): void
 getCache(): unknown
@@ -160,9 +161,28 @@ asyncResourceLoader(threadPoolSize: number | JavaFloat): void
 | `Constants.PD4ML_DISABLE_WOFF` | `string` | static read-only |
 | `Constants.PD4ML_DISABLE_WOFF2` | `string` | static read-only |
 | `Constants.PD4ML_PDF_BROTLI` | `string` | static read-only |
+| `Constants.PD4ML_PDFX_OUTPUT_PROFILE` | `string` | static read-only |
+| `Constants.PD4ML_PDFX_OUTPUT_CONDITION` | `string` | static read-only |
+| `Constants.PD4ML_PDFX_CMYK_PROFILE` | `string` | static read-only |
+| `Constants.PD4ML_PDFX_RGB_PROFILE` | `string` | static read-only |
+| `Constants.PD4ML_PDFX_GRAY_PROFILE` | `string` | static read-only |
+| `Constants.PD4ML_PDFX_BLACK` | `string` | static read-only |
+| `Constants.PD4ML_PAGE_BLEED` | `string` | static read-only |
+| `Constants.PD4ML_PAGE_MARKS` | `string` | static read-only |
+| `Constants.PD4ML_JAVASCRIPT` | `string` | static read-only |
+| `Constants.PD4ML_CHROME_EXECUTABLE` | `string` | static read-only |
+| `Constants.PD4ML_CHROME_OFFLINE` | `string` | static read-only |
+| `Constants.PD4ML_CHROME_MAX_MEMORY` | `string` | static read-only |
+| `Constants.PD4ML_CHROME_TIMEOUT` | `string` | static read-only |
+| `Constants.PD4ML_CHROME_DEVICE_SCALE` | `string` | static read-only |
+| `Constants.PD4ML_CHROME_CANVAS` | `string` | static read-only |
+| `Constants.PD4ML_CHROME_SANDBOX` | `string` | static read-only |
 | `Constants.PDF` | `string` | static read-only |
 | `Constants.PDFA` | `string` | static read-only |
 | `Constants.PDFUA` | `string` | static read-only |
+| `Constants.PDFX` | `string` | static read-only |
+| `Constants.PDFX3` | `string` | static read-only |
+| `Constants.PDFX1A` | `string` | static read-only |
 | `Constants.DOCX` | `string` | static read-only |
 | `Constants.MARKDOWN` | `string` | static read-only |
 | `Constants.PD4ML_DOCX_EMBED_FONTS` | `string` | static read-only |
@@ -197,6 +217,7 @@ new Constants()
 |---|---|---|
 | `LayoutEngine.v40` | `LayoutEngine` | static read-only |
 | `LayoutEngine.v42` | `LayoutEngine` | static read-only |
+| `LayoutEngine.chrome` | `LayoutEngine` | static read-only |
 
 ```ts
 LayoutEngine.values(): LayoutEngine[]
@@ -356,6 +377,9 @@ Units.valueOf(name: string): Units
 | `PdfSpec.PDFA_4E` | `PdfSpec` | static read-only |
 | `PdfSpec.PDFUA_1` | `PdfSpec` | static read-only |
 | `PdfSpec.PDFUA_2` | `PdfSpec` | static read-only |
+| `PdfSpec.PDFX_4` | `PdfSpec` | static read-only |
+| `PdfSpec.PDFX_3` | `PdfSpec` | static read-only |
+| `PdfSpec.PDFX_1A` | `PdfSpec` | static read-only |
 | `PdfSpec.ZUGFeRD` | `PdfSpec` | static read-only |
 | `PdfSpec.ZUGFeRD_a` | `PdfSpec` | static read-only |
 | `PdfSpec.FacturX` | `PdfSpec` | static read-only |
@@ -392,6 +416,13 @@ isPdfa234(): boolean
 isPdfua(): boolean
 isPdfua1(): boolean
 isPdfua2(): boolean
+isPdfx(): boolean
+isPdfx1a(): boolean
+isPdfxFlat(): boolean
+isPdfx3(): boolean
+isFlat(): boolean
+isPdfx4(): boolean
+allowsAnnotations(): boolean
 allowsTransparency(): boolean
 allowsAttachments(): boolean
 allowsDocLevelAttachments(): boolean

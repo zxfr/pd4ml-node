@@ -10,22 +10,26 @@ const { Bridge } = require('../lib/bridge');
 const USAGE = `usage: pd4ml <command> [options]
 
   install [VERSION] [--snapshots] [--jakarta] [--home DIR] [--force] [--no-bouncycastle]
+          [--rhino] [--no-rhino]
                       download a PD4ML build, or update to it; default: the most recent release
                       from 4.2.0 on (the 4.2 API needs it), until that is out the newest 4.2.x
-                      snapshot; --snapshots: the newest 4.* build of all
+                      snapshot; --snapshots: the newest 4.* build of all; --rhino: also Mozilla
+                      Rhino, for the JavaScript of documents (kept by later installs, until
+                      --no-rhino)
   list [--snapshots] [--jakarta]
                       the versions in the PD4ML repository (* the installed one)
   version             the PD4ML version the module runs (downloads it on first use)
   serve [--port N]    run a bridge server (default port 8723) for PD4ML_BRIDGE=tcp://127.0.0.1:N
   convert INPUT OUTPUT [--format pdf|docx|rtf|png] [--page-size A4] [--landscape]
-          [--margins 10,10,10,10] [--width PX] [--engine v42|v40] [--spec pdf/a-2b]
-          [--footer HTML] [--bookmarks]
-                      convert a file or URL; the format follows OUTPUT's extension by default
+          [--margins 10,10,10,10] [--width PX] [--engine v42|v40|chrome] [--javascript]
+          [--spec pdf/a-2b] [--footer HTML] [--bookmarks]
+                      convert a file or URL; the format follows OUTPUT's extension by default;
+                      --javascript runs the scripts of the document; --spec also pdf/x-4
 
   PD4ML_CLASSPATH / PD4ML_CLASSPATH_FILE / PD4ML_HOME / PD4ML_JAVA choose the build and Java.
   https://pd4ml.com/docs/`;
 
-const FLAGS = new Set(['snapshots', 'jakarta', 'force', 'no-bouncycastle', 'landscape', 'bookmarks']);
+const FLAGS = new Set(['snapshots', 'jakarta', 'force', 'no-bouncycastle', 'rhino', 'no-rhino', 'landscape', 'bookmarks', 'javascript']);
 
 function parse(argv) {
   const positional = [];
@@ -46,7 +50,7 @@ function convert({ positional, named }) {
   if (positional.length !== 2) throw new Error('convert: INPUT and OUTPUT expected');
   const [input, output] = positional;
   const format = String(named.format || path.extname(output).slice(1)).toLowerCase();
-  const pd = new pd4ml.PD4ML({ htmlWidth: named.width ? Number(named.width) : undefined, engine: named.engine });
+  const pd = new pd4ml.PD4ML({ htmlWidth: named.width ? Number(named.width) : undefined, engine: named.engine, javaScript: named.javascript ? true : undefined });
   if (named['page-size']) {
     const size = pd4ml.PageSize.getInstance(String(named['page-size']).toLowerCase());
     if (!size) throw new Error(`unknown page size '${named['page-size']}'`);
@@ -93,6 +97,7 @@ function main(argv) {
     case 'install':
       console.log(installer.install(args.positional[0] || 'latest', {
         snapshots: !!n.snapshots, jakarta: !!n.jakarta, home: n.home, force: !!n.force, bouncycastle: !n['no-bouncycastle'],
+        rhino: n['no-rhino'] ? false : n.rhino ? true : undefined, // (both: --no-rhino)
       }));
       return 0;
     case 'list': {

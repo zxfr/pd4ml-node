@@ -1,6 +1,6 @@
 # pd4ml — PD4ML for Node.js
 
-HTML and CSS to **PDF**, **PDF/A**, **PDF/UA**, **ZUGFeRD/Factur-X**, **DOCX**, **RTF**, **Markdown** and page
+HTML and CSS to **PDF**, **PDF/A**, **PDF/UA**, **PDF/X**, **ZUGFeRD/Factur-X**, **DOCX**, **RTF**, **Markdown** and page
 **images**, with the full public [PD4ML](https://pd4ml.com) API (Java package `com.pd4ml`)
 available to Node.js applications. New converters use PD4ML's **v42 layout engine** by default.
 
@@ -39,12 +39,12 @@ The package contains the Node module only; PD4ML itself comes from the PD4ML Mav
   Every file is verified against its SHA-1 checksum and stored in a per-user cache directory
   (`%LOCALAPPDATA%\pd4ml-node`, `~/.cache/pd4ml-node`, or `PD4ML_HOME`).
 - **Ahead of time**, better for servers and container images: `npx pd4ml install`. Run it again
-  to update to a newer release.
+  to update to a newer release. `npx pd4ml install --rhino` also downloads Mozilla Rhino, which
+  the JavaScript of documents runs on; later installs keep it (`--no-rhino`: without it).
 
 The default build is the most recent PD4ML release from 4.2.0 on: the 4.2 API below
-(`readEML()`, `addAllowedResourceLocation()`, the DOM API, ...) needs PD4ML 4.2, and the
-current releases are 4.1.x. Until 4.2.0 is released, the default is therefore the most recent
-4.2.x snapshot; installs move to 4.2.0 by themselves once it is out.
+(`readEML()`, `addAllowedResourceLocation()`, the DOM API, ...) needs PD4ML 4.2, which the
+4.1.x releases do not have.
 
 `PD4ML_AUTO_INSTALL=0` turns the automatic download off. `npx pd4ml list` shows the available
 versions, `npx pd4ml install 4.1.2` installs a specific one, and `PD4ML_CLASSPATH` /
@@ -71,10 +71,19 @@ editions),
 before conversion, with Java lists as JavaScript arrays (`doc.querySelectorAll('td')`). See the
 guide, sections 5.19-5.21.
 
+With PD4ML 4.2.1, `pd.enableJavaScript(true)` runs the scripts of a document before it is laid
+out (v42 engine, on Mozilla Rhino; DMS and UA editions; `pd.getJavaScriptMessages()`), and the
+engine `'chrome'` takes the layout from a headless Chrome, Chromium or Edge
+(`new PD4ML({ engine: 'chrome' })`, `pd.isEngineAvailable('chrome')`). Both need a jar beside
+PD4ML on the classpath: Mozilla Rhino (`npx pd4ml install --rhino`, or `rhino-1.7.15.jar` from
+Maven Central) and `pd4ml-chrome-<version>.jar` from the PD4ML download. `pd.writePDF('print.pdf', PdfSpec.PDFX_4)` writes PDF/X-4, PDF/X-3 or
+PDF/X-1a for commercial printing (PD4ML 4.3.0, UA edition). See the guide, sections 2.4, 5.8,
+5.22 and 5.23.
+
 ## Command line
 
 ```
-npx pd4ml convert page.html page.pdf [--spec pdf/a-2b] [--engine v40]    # also .docx, .rtf, .png
+npx pd4ml convert page.html page.pdf [--spec pdf/a-2b] [--engine v40|chrome] [--javascript]    # also .docx, .rtf, .png
 npx pd4ml version
 ```
 
