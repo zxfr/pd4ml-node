@@ -50,11 +50,11 @@ export interface PD4MLOptions {
   /** The width in pixels the HTML is laid out in. */
   htmlWidth?: number;
   /**
-   * 'v42' (default where the build has it), 'v40', 'chrome' (PD4ML 4.2.1 or newer, with the
+   * 'v42' (default where the build has it), 'v40', 'chrome' (PD4ML 4.3.0 or newer, with the
    * browser driver jar and a browser), a LayoutEngine, or false for the Java default.
    */
   engine?: 'v42' | 'v40' | 'chrome' | LayoutEngine | false;
-  /** Run the scripts of the document: `enableJavaScript()` (PD4ML 4.2.1 or newer). */
+  /** Run the scripts of the document: `enableJavaScript()` (PD4ML 4.3.0 or newer). */
   javaScript?: boolean;
 }
 
@@ -68,7 +68,7 @@ export interface PD4ML extends PD4MLJava {
   /** The layout engine chosen ('v42', 'v40', 'chrome'), or null for the build's own. */
   readonly engine: string | null;
   /**
-   * Chooses the layout engine. 'chrome' (PD4ML 4.2.1 or newer) needs the browser driver jar
+   * Chooses the layout engine. 'chrome' (PD4ML 4.3.0 or newer) needs the browser driver jar
    * (pd4ml-chrome) on the classpath and a Chrome, Chromium or Edge: without them a JavaError
    * (java.lang.IllegalStateException) is thrown.
    */
@@ -76,7 +76,7 @@ export interface PD4ML extends PD4MLJava {
   /** Whether the layout engine can be used; false for one the PD4ML build does not have. */
   isEngineAvailable(engine: 'v42' | 'v40' | 'chrome' | LayoutEngine): boolean;
   /**
-   * Switches the JavaScript of documents on or off; off by default (PD4ML 4.2.1 or newer, DMS and
+   * Switches the JavaScript of documents on or off; off by default (PD4ML 4.3.0 or newer, DMS and
    * UA editions). v42 engine: needs the Mozilla Rhino jar on the classpath; chrome engine: the
    * browser runs the scripts.
    */
@@ -91,7 +91,7 @@ export interface PD4ML extends PD4MLJava {
   readMHT(source: Source): void;
   /**
    * `spec`: a PdfSpec, one of its keywords ('pdf/a-2b', 'pdf/x-4') or a format name: 'PDF',
-   * 'PDFA', 'PDFUA', 'PDFX' (PDF/X-4), 'PDFX3', 'PDFX1A'. PDF/X: PD4ML 4.2.1 or newer, UA edition.
+   * 'PDFA', 'PDFUA', 'PDFX' (PDF/X-4), 'PDFX3', 'PDFX1A'. PDF/X: PD4ML 4.3.0 or newer, UA edition.
    */
   writePDF(): Buffer;
   writePDF(target: null, spec?: string | PdfSpec | null): Buffer;
@@ -115,7 +115,8 @@ export interface PD4ML extends PD4MLJava {
 }
 
 export const PD4ML: {
-  new (options?: PD4MLOptions): PD4ML;
+  /** `options`: the options, or just the license (a serial number or license file URL). */
+  new (options?: PD4MLOptions | string): PD4ML;
   readonly DEFAULT_ENGINE: 'v42';
 } & PD4MLStatics;
 

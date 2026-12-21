@@ -71,13 +71,13 @@ editions),
 before conversion, with Java lists as JavaScript arrays (`doc.querySelectorAll('td')`). See the
 guide, sections 5.19-5.21.
 
-With PD4ML 4.2.1, `pd.enableJavaScript(true)` runs the scripts of a document before it is laid
+With PD4ML 4.3.0, `pd.enableJavaScript(true)` runs the scripts of a document before it is laid
 out (v42 engine, on Mozilla Rhino; DMS and UA editions; `pd.getJavaScriptMessages()`), and the
 engine `'chrome'` takes the layout from a headless Chrome, Chromium or Edge
 (`new PD4ML({ engine: 'chrome' })`, `pd.isEngineAvailable('chrome')`). Both need a jar beside
 PD4ML on the classpath: Mozilla Rhino (`npx pd4ml install --rhino`, or `rhino-1.7.15.jar` from
 Maven Central) and `pd4ml-chrome-<version>.jar` from the PD4ML download. `pd.writePDF('print.pdf', PdfSpec.PDFX_4)` writes PDF/X-4, PDF/X-3 or
-PDF/X-1a for commercial printing (PD4ML 4.2.1, UA edition). See the guide, sections 2.4, 5.8,
+PDF/X-1a for commercial printing (PD4ML 4.3.0, UA edition). See the guide, sections 2.4, 5.8,
 5.22 and 5.23.
 
 ## Command line
@@ -92,6 +92,11 @@ npx pd4ml version
 - **User guide**: [docs/guide.md](docs/guide.md) — prerequisites, installation, how it works,
   use cases with code, tips, troubleshooting.
 - **API reference**: [docs/api.md](docs/api.md) — every class and method, generated from PD4ML.
+- **A complete application**: [pd4ml-jodit](https://www.npmjs.com/package/pd4ml-jodit) is built on this
+  package: a visual HTML editor (Jodit) in the browser, with an Express server that converts the
+  document to PDF, DOCX, RTF or Markdown, shows a page preview and saves HTML templates. See its
+  [guide](https://pd4ml.com/docs/integrations/pd4ml-visual-document-editor.html) and
+  [how it is built](https://github.com/zxfr/pd4ml-jodit/blob/main/BUILDING.md).
 - The PD4ML manual: <https://pd4ml.com/docs/>.
 - Licensing: without a license, PD4ML runs in evaluation mode and watermarks its output. See
   <https://pd4ml.com/docs/#3.-licensing>.

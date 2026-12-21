@@ -62,6 +62,12 @@ The module has no npm dependencies.
 The package contains the Node module and the bridge only. The PD4ML library itself comes from the
 PD4ML Maven repository (<https://pd4ml.com/maven2>), in one of two ways.
 
+The PD4ML releases from 4.2.0 on are also published on
+[Maven Central](https://central.sonatype.com/artifact/com.pd4ml/pd4ml) as `com.pd4ml:pd4ml`: the same
+jar, signed with PD4ML's release key. The installer takes PD4ML from PD4ML's own repository, which
+also has the snapshot builds. Where only Maven Central can be reached, download the jar there and
+provide it yourself ([2.3](#23-other-ways-to-provide-pd4ml)).
+
 **Automatically, on first use.** If no PD4ML build is installed or configured
 ([2.3](#23-other-ways-to-provide-pd4ml)), the first use of PD4ML in a process downloads the most
 recent PD4ML 4.x release before starting Java. A notice on standard error reports it. So once the module
@@ -105,7 +111,7 @@ when asked for by version, e.g. `npx pd4ml install 4.0.20fx3-jakarta`). To stay 
 |---|---|
 | *(none)* | the default build (the most recent release from 4.2.0 on), or an update to it |
 | `--snapshots` | the most recent 4.x build, including development snapshots |
-| `npx pd4ml install 4.1.2` | an exact version (also snapshots: `4.2.1-SNAPSHOT`) |
+| `npx pd4ml install 4.1.2` | an exact version (also snapshots: `4.3.0-SNAPSHOT`) |
 | `--jakarta` | for Jakarta EE / Servlet 6 environments: a `-jakarta` variant if one fits; PD4ML 4.2 has none (its builds contain the Jakarta tag library), so the same 4.2 build |
 | `--home DIR` | install into `DIR` (default: `PD4ML_HOME`, else the cache directory) |
 | `--force` | download again |
@@ -163,7 +169,7 @@ Typical reasons to use them:
 
 ### 2.4 Add-on jars: Rhino and the browser driver
 
-Two features of PD4ML 4.2.1 need a jar beside PD4ML on the classpath:
+Two features of PD4ML 4.3.0 need a jar beside PD4ML on the classpath:
 
 | Jar | For | Where it comes from |
 |---|---|---|
@@ -190,7 +196,7 @@ const pd4ml = require('pd4ml');
 
 pd4ml.install();                     // the PD4ML build, when it is not there yet
 pd4ml.configure({
-  classpath: [...pd4ml.installedClasspath(), '/opt/pd4ml/pd4ml-chrome-4.2.1.jar'],
+  classpath: [...pd4ml.installedClasspath(), '/opt/pd4ml/pd4ml-chrome-4.3.0.jar'],
 });
 ```
 
@@ -302,7 +308,7 @@ such a build:
 - `hasLayoutEngines()` returns false;
 - asking for an engine explicitly throws.
 
-From PD4ML 4.2.1 there is a third engine, `'chrome'`: the layout of a headless Chrome, Chromium
+From PD4ML 4.3.0 there is a third engine, `'chrome'`: the layout of a headless Chrome, Chromium
 or Edge, rendered by the v42 engine. It is never the default, and it needs an add-on jar and a
 browser on the machine: see [5.23](#523-the-chrome-layout-engine).
 
@@ -544,7 +550,7 @@ const status = pd.getLastRenderInfo(Constants.PD4ML_PDFA_STATUS);   // after wri
 
 Details: [PDF/A, PDF/UA and e-invoicing](https://pd4ml.com/docs/#11.2-pdfa-pdfua-and-e-invoicing-formats).
 
-**PDF/X** for commercial printing (PD4ML 4.2.1 or newer): `PdfSpec.PDFX_4`, `PdfSpec.PDFX_3`
+**PDF/X** for commercial printing (PD4ML 4.3.0 or newer): `PdfSpec.PDFX_4`, `PdfSpec.PDFX_3`
 (PDF/X-3:2003) and `PdfSpec.PDFX_1A` (PDF/X-1a:2003), or the format names `'PDFX'`, `'PDFX3'`
 and `'PDFX1A'`. The ICC profile of the printing condition, the bleed and the printer marks are
 parameters:
@@ -797,6 +803,7 @@ processes (each with its own bridge), or point them all at one bridge server.
 const { PD4ML, version } = require('pd4ml');
 
 const pd = new PD4ML({ license: 'YOUR-SERIAL-NUMBER' });   // or a license file URL; or pd4ml.lic in the working dir / classpath
+// the same, as in the Java API: new PD4ML('YOUR-SERIAL-NUMBER')
 if (pd.isDemoMode()) console.log('unlicensed: output is watermarked');
 console.log(`PD4ML ${version()}${pd.isPro() ? ' pro' : ''}`);
 ```
@@ -939,7 +946,7 @@ and [editions](https://pd4ml.com/products/).
 
 ### 5.22 JavaScript in documents
 
-From PD4ML 4.2.1 the v42 engine can run the scripts of a document before it lays the document
+From PD4ML 4.3.0 the v42 engine can run the scripts of a document before it lays the document
 out: scripts that fill a table from data, compute totals or draw a simple chart on a
 `<canvas>`. JavaScript is **off by default**; switch it on for the documents whose scripts you
 trust:
@@ -982,7 +989,7 @@ feature can be tried; with an STD or PRO license they do not, and a message says
 
 ### 5.23 The Chrome layout engine
 
-With the engine `'chrome'` (PD4ML 4.2.1 or newer) a headless **Chrome, Chromium or Edge**
+With the engine `'chrome'` (PD4ML 4.3.0 or newer) a headless **Chrome, Chromium or Edge**
 installed on the machine loads the page, runs its scripts if asked to, and lays it out. PD4ML
 takes that layout and does the rest: it sets the text with its own fonts, paginates, adds
 headers and footers, and writes any output format. Use it for pages made for browsers:
@@ -1007,7 +1014,7 @@ PD4ML.shutdownBrowserEngine();                       // optional: ends the brows
   browser is not bundled; Windows 10 and 11 come with Edge.
 - `isEngineAvailable('chrome')` tells whether both are there. Selecting the engine without them
   throws a `JavaError` (`java.lang.IllegalStateException`) at once, so an application can fall
-  back to v42; with a PD4ML build before 4.2.1 the error tells the version needed.
+  back to v42; with a PD4ML build before 4.3.0 the error tells the version needed.
 - The browser is looked for in the usual places. Name another one **before** selecting the
   engine: `pd.setParam(Constants.PD4ML_CHROME_EXECUTABLE, path)`, or the environment variable
   `PD4ML_CHROME`.
@@ -1065,7 +1072,7 @@ for fonts, canvas and charts, Word output, security and the limits.
 | Warning "has no v42 layout engine" | The PD4ML build predates 4.2, so the conversion uses its own engine. Use a 4.2 build for v42. |
 | `getJavaScriptMessages()`: "the scripts of the document did not run" | The message tells why: no Mozilla Rhino on the classpath (run `npx pd4ml install --rhino`, or add the jar: [2.4](#24-add-on-jars-rhino-and-the-browser-driver)), an older Rhino found first (put `rhino-1.7.15.jar` before the jar the message names), or an STD or PRO license ([5.22](#522-javascript-in-documents)). |
 | `IllegalStateException: LayoutEngine.chrome needs the browser driver add-on` / "found no Chrome, Chromium or Edge" | Add `pd4ml-chrome-<version>.jar` to the classpath ([2.4](#24-add-on-jars-rhino-and-the-browser-driver)); install a browser or name it with `PD4ML_CHROME` ([5.23](#523-the-chrome-layout-engine)). |
-| `Error: ... needs PD4ML 4.2.1 or newer` | The PD4ML build predates the feature. Install a newer build. |
+| `Error: ... needs PD4ML 4.3.0 or newer` | The PD4ML build predates the feature. Install a newer build. |
 | `JavaError: ... NoSuchMethodException` | No Java method of that name takes those argument types. Check [api.md](api.md); pass floats with `Java.float(10)`, binary data as a `Buffer`. |
 
 ## 8. API reference
@@ -1096,9 +1103,9 @@ for fonts, canvas and charts, Word output, security and the limits.
 | `renderAsImages(format)`, `renderPng()` | pages as encoded images (Buffers); `renderAsImages(dir, name, format)` writes files |
 | `monitorProgressWith(fn)` | a function `(messageId, progress, note, msec)` or a Java `ProgressListener` |
 | `useHtmlRenderer(engine, htmlWidth, params)` | the layout engine by name (`'v42'`, `'v40'`, `'chrome'`); `pd.engine` tells which one is in use |
-| `isEngineAvailable(engine)` | whether the engine (a name or a `LayoutEngine`) can be used (4.2.1); `false` for one the build does not have |
-| `enableJavaScript(enable)`, `getJavaScriptMessages()` | runs the scripts of the document (4.2.1; DMS and UA editions); what they printed and their errors, an array of strings |
-| `PD4ML.shutdownBrowserEngine()` | static: ends the browsers of the chrome engine (4.2.1); does nothing where there are none |
+| `isEngineAvailable(engine)` | whether the engine (a name or a `LayoutEngine`) can be used (4.3.0); `false` for one the build does not have |
+| `enableJavaScript(enable)`, `getJavaScriptMessages()` | runs the scripts of the document (4.3.0; DMS and UA editions); what they printed and their errors, an array of strings |
+| `PD4ML.shutdownBrowserEngine()` | static: ends the browsers of the chrome engine (4.3.0); does nothing where there are none |
 
 All other methods are those of the Java class `com.pd4ml.PD4ML` ([api.md](api.md#pd4ml),
 [Java API](https://pd4ml.com/docs/#6.-the-java-api)); static ones are called on the class
